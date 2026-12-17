@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "check": "node --check index.js && for f in lib/*.js routes/*.js services/*.js; do node --check \"$f\" || exit 1; done"
   },
   "dependencies": {
     "express": "^4.19.2",
