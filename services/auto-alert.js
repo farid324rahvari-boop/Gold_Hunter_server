@@ -19,13 +19,16 @@ function formatSignal(payload) {
   const entry = s.trade?.entry || s.entry || {};
   const hypothetical = s.trade?.isHypothetical;
   const voteIcon = (v) => v === 'BUY' ? '🟢' : v === 'SELL' ? '🔴' : '⚪';
+  const allBlockers = [...new Set([...(s.blockers || []), ...(s.quality?.blockers || [])])];
   const strategyLines = (s.strategies || []).map((st) => `${voteIcon(st.vote)} ${esc(st.name)}: ${esc(st.vote)}`);
   return [
     `<b>شکارچی طلا 🏹</b>`,
     ``,
     `${icon} <b>${esc(s.decision || 'WAIT')}</b> — ${esc(payload.symbol || 'XAU/USD')}`,
     `قیمت: <b>${esc(payload.market?.price)}</b>`,
-    `اعتماد اجماع: <b>${esc(s.confidence)}%</b> (${esc(s.consensus?.agreeCount)}/${esc(s.consensus?.totalCount)} استراتژی هم‌جهت)`,
+    `اعتماد موتور (ابتکاری، نه احتمال برد): <b>${esc(s.confidence)}%</b>`,
+    `امتیاز Quality: <b>${esc(s.quality?.score)}/100 (${esc(s.quality?.grade)})</b>`,
+    `موتور Trigger: <b>${esc(s.triggerStrategy || 'نامشخص')}</b>`,
     ``,
     `<b>رأی هر استراتژی:</b>`,
     ...strategyLines,
@@ -40,7 +43,8 @@ function formatSignal(payload) {
     ``,
     `<b>Trigger:</b> ${esc(s.trade?.trigger || s.trigger)}`,
     `<b>امتیاز وزنی:</b> BUY ${esc(s.scores?.buy)} | SELL ${esc(s.scores?.sell)}`,
-    s.blockers?.length ? `<b>موانع:</b> ${esc(s.blockers.join(' | '))}` : `موانع: ندارد`,
+    allBlockers.length ? `<b>موانع:</b> ${esc(allBlockers.join(' | '))}` : `موانع: ندارد`,
+    `وضعیت خبر: ${esc(s.newsRisk?.available ? (s.newsRisk?.blocked ? 'پنجره خبر پرریسک' : 'داده خبر در دسترس') : 'داده خبر در دسترس نیست')}`,
     ``,
     // توجه: فقط دادن locale='fa-IR' کافی نیست — آن فقط شکل اعداد/تقویم را فارسی می‌کند،
     // ولی ساعت را طبق منطقه‌زمانی سرور (روی Render معمولاً UTC) حساب می‌کند، نه ایران.
